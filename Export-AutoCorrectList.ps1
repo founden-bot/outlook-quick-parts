@@ -56,6 +56,8 @@ begin {
     $short = Get-Letters $Typed; $long = Get-Letters $Text
     if ($long.Length -lt 2 -or (-join ($short.ToCharArray() | Sort-Object)) -ceq (-join ($long.ToCharArray() | Sort-Object))) { return $false }
     if ($Text.Length -gt 60 -or $Text -match '[\r\n]') { return $true }
+    # One word in place of another about as long is a spelling put right, however wrong it was.
+    if ($Text.Trim() -match '^[\p{L}\p{M}''\u2019-]+$' -and $short.Length -ge 5 -and $short.Length * 10 -ge $long.Length * 7) { return $false }
     $near = if ($short.Length -le 3) { 1 } elseif ($short.Length -le 7) { 2 } else { 3 }
     if ([Math]::Abs($long.Length - $short.Length) -gt $near) { return $true }
     (Get-Distance $short $long) -gt $near
