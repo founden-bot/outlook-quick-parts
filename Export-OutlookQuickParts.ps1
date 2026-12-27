@@ -145,7 +145,11 @@ begin {
     $more = "<Relationship Id=""slashtypeSettings"" Type=""$relationships/settings"" Target=""settings.xml""/>"
     if ($theme -and (& $text (Get-LinksName $glossary)) -notmatch '/theme"') { $more += "<Relationship Id=""slashtypeTheme"" Type=""$relationships/theme"" Target=""$(Get-Way 'word/document.xml' (Add-Part $theme))""/>" }
     Add-Links $glossary 'word/document.xml' $more
-    $state.Out['word/document.xml'] = $utf8.GetBytes("$head<w:document$($root.Groups[1].Value)><w:body>$body<w:p/><w:sectPr/></w:body></w:document>")
+    # Without a page of its own a program may take one of no size: the template's, or a letter with an inch around.
+    $main = & $text 'word/document.xml'
+    $page = [regex]::Match($main, '<w:pgSz\b[^>]*/>').Value; if (-not $page) { $page = '<w:pgSz w:w="12240" w:h="15840"/>' }
+    $around = [regex]::Match($main, '<w:pgMar\b[^>]*/>').Value; if (-not $around) { $around = '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>' }
+    $state.Out['word/document.xml'] = $utf8.GetBytes("$head<w:document$($root.Groups[1].Value)><w:body>$body<w:p/><w:sectPr>$page$around</w:sectPr></w:body></w:document>")
     $state.Out['_rels/.rels'] = $utf8.GetBytes("$head<Relationships xmlns=""$package/relationships""><Relationship Id=""rId1"" Type=""$relationships/officeDocument"" Target=""word/document.xml""/></Relationships>")
     $kinds = ''
     foreach ($tag in [regex]::Matches($types, '<Default\b[^>]*>')) { if ((Get-Value $tag.Value 'Extension') -notmatch '^(?:rels|xml)$') { $kinds += $tag.Value } }
