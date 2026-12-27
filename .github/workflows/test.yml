@@ -75,7 +75,7 @@ jobs:
           $held.Dispose()
           .\Export-AutoCorrectList.ps1 -AllUsers | Group-Object User -NoElement | Format-Table
           if (@(.\Export-AutoCorrectList.ps1 -AllUsers).Count -ne 18) { throw 'AllUsers' }
-          $all = @(.\Export-AutoCorrectList.ps1 -Everything); if ($all.Count -ne 41) { throw "everything: $($all.Count)" }
+          $all = @(.\Export-AutoCorrectList.ps1 -Everything); if ($all.Count -ne 43) { throw "everything: $($all.Count)" }
           Set-Content broken.acl 'not a list, but long enough to look like one'
           if (@(.\Export-AutoCorrectList.ps1 -Path broken.acl 3> warned.txt).Count -or -not (Get-Content warned.txt)) { throw 'a broken file must be named' }
       - name: PowerShell 7
