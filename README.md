@@ -1,2 +1,43 @@
-# outlook-quick-parts
-Saves classic Outlook's Quick Parts and AutoText (NormalEmail.dotm) as a Word document, for one user or every user of a PC. PowerShell, no Office needed.
+# Get Quick Parts out of classic Outlook
+
+`Export-OutlookQuickParts.ps1` saves every Quick Part and AutoText of classic Outlook as one Word document, for you or for every user of a PC. Formatting, logos, links and tables stay in.
+
+Classic Outlook keeps Quick Parts in a file, `NormalEmail.dotm`, and has no export button. New Outlook has Quick Parts of its own and takes nothing over from that file.
+
+![The Word document it makes: each Quick Part under its name](look.png)
+
+## Use it
+
+Download [Export-OutlookQuickParts.ps1](https://raw.githubusercontent.com/founden-bot/outlook-quick-parts/main/Export-OutlookQuickParts.ps1), then in PowerShell:
+
+```powershell
+# Your own, into Documents\Outlook Quick Parts
+powershell -ExecutionPolicy Bypass -File .\Export-OutlookQuickParts.ps1
+
+# Who on this PC has Quick Parts, how many, and when they last changed (as an administrator)
+.\Export-OutlookQuickParts.ps1 -AllUsers -CountOnly | Export-Csv quick-parts.csv -NoTypeInformation
+
+# One document for every user of this PC, each in a folder of their own
+.\Export-OutlookQuickParts.ps1 -AllUsers -Destination \\server\share\quick-parts
+
+# Word's AutoText and Quick Parts too (Normal.dotm, Building Blocks.dotx)
+.\Export-OutlookQuickParts.ps1 -IncludeWord
+```
+
+It answers with one object per file: `User`, `Source`, `Parts`, `LastChanged`, `Document`, `Problem`.
+
+It works in Windows PowerShell 5.1 and in PowerShell 7. It needs neither Outlook nor Word, starts neither, changes nothing in the template and sends nothing anywhere. A Quick Part made since Outlook was opened is in the file once Outlook was closed.
+
+No PowerShell? [This page does the same in your browser](https://slashtype.co/export-outlook-quick-parts), without uploading the file.
+
+## Then, in new Outlook
+
+There is no way to load a file, so each part is saved once by hand: open the Word document, copy a part into a new email, select it there, and choose **Insert**, **Quick Parts**, **Save selection to Quick Parts**. New Outlook keeps it in the mailbox, so it is there on every computer.
+
+What to plan for a whole company: [Moving a company's Quick Parts to new Outlook](https://slashtype.co/move-quick-parts-to-new-outlook).
+
+## How it is tested
+
+[Every change](.github/workflows/test.yml) runs on Windows PowerShell 5.1 and PowerShell 7, with the template held open as Outlook does, and the document goes through Microsoft's Open XML SDK checker and LibreOffice. We have not had it in front of every version of Word: if yours complains about a document, please open an issue (without the document, it holds your texts).
+
+Made by the people behind [Slashtype](https://slashtype.co/outlook), which types saved texts in both Outlooks, Word, browsers and every other app. MIT licence. Outlook and Word are trademarks of Microsoft, which has no part in this.

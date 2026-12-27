@@ -1,0 +1,73 @@
+name: test
+# The script on Windows PowerShell 5.1 and PowerShell 7, its document through Microsoft's own checker and LibreOffice.
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          .\Export-OutlookQuickParts.ps1 -Path tests\rich.dotm -Destination out\five | Format-List
+          # As classic Outlook has it: open for reading and writing.
+          $mine = "$env:APPDATA\Microsoft\Templates"; New-Item -ItemType Directory $mine -Force | Out-Null
+          Copy-Item tests\rich.dotm "$mine\NormalEmail.dotm"; Copy-Item tests\rich.dotm "$mine\Normal.dotm"
+          $held = [IO.File]::Open("$mine\NormalEmail.dotm", 'Open', 'ReadWrite', 'ReadWrite')
+          .\Export-OutlookQuickParts.ps1 -Destination out\mine | Format-List
+          $held.Dispose()
+          $all = @(.\Export-OutlookQuickParts.ps1 -AllUsers -IncludeWord -CountOnly); $all | Format-Table
+          if ($all.Count -ne 2 -or ($all | Where-Object { $_.Parts -ne 7 -or $_.Document -or $_.Problem })) { throw 'AllUsers' }
+          .\Export-OutlookQuickParts.ps1 -AllUsers -Destination out\all | Format-List
+          if (-not (Test-Path "out\all\$env:USERNAME\Outlook Quick Parts.docx")) { throw 'no document per user' }
+          Set-Content broken.dotm 'not a zip'
+          $bad = .\Export-OutlookQuickParts.ps1 -Path broken.dotm -Destination out\bad; $bad | Format-List
+          if (-not $bad.Problem) { throw 'a broken file must be named' }
+      - name: PowerShell 7
+        shell: pwsh
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          Get-Item tests\rich.dotm | .\Export-OutlookQuickParts.ps1 -Destination out\seven | Format-List
+      - name: The same document the website makes
+        shell: pwsh
+        run: |
+          function Parts($file) { $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $file)); $all = @{}; foreach ($e in $zip.Entries) { $r = [IO.StreamReader]::new($e.Open(), [Text.Encoding]::Latin1); $all[$e.FullName] = $r.ReadToEnd(); $r.Dispose() }; $zip.Dispose(); $all }
+          $want = Parts tests\expected.docx
+          foreach ($made in 'out\five\Quick Parts from rich.docx', 'out\seven\Quick Parts from rich.docx', 'out\mine\Outlook Quick Parts.docx') {
+            $got = Parts $made
+            $wrong = @($want.Keys | Where-Object { $got[$_] -cne $want[$_] }) + @($got.Keys | Where-Object { -not $want.ContainsKey($_) })
+            "$made : $($got.Count) parts, different: $($wrong -join ', ')"
+            if ($wrong) { foreach ($w in $wrong) { "--- $w"; "$($got[$w])".Substring(0, [Math]::Min(1500, "$($got[$w])".Length)) }; throw $made }
+          }
+      - name: Microsoft's checker (Open XML SDK)
+        shell: pwsh
+        run: |
+          dotnet new console -o check --force | Out-Null; dotnet add check package DocumentFormat.OpenXml | Select-Object -Last 1
+          Set-Content check\Program.cs @'
+          using DocumentFormat.OpenXml; using DocumentFormat.OpenXml.Packaging; using DocumentFormat.OpenXml.Validation;
+          int bad = 0;
+          foreach (var file in args) {
+            using var doc = WordprocessingDocument.Open(file, false);
+            var errors = new OpenXmlValidator(FileFormatVersions.Microsoft365).Validate(doc).ToList(); bad += errors.Count;
+            Console.WriteLine($"{file}: {doc.MainDocumentPart!.Document.Body!.ChildElements.Count} blocks, {doc.MainDocumentPart.ImageParts.Count()} pictures, {errors.Count} errors");
+            foreach (var e in errors) Console.WriteLine($"  {e.Part?.Uri} {e.Path?.XPath}: {e.Description}");
+          }
+          return bad;
+          '@
+          dotnet run --project check -- (Get-ChildItem out -Recurse -Filter *.docx | ForEach-Object FullName)
+          if ($LASTEXITCODE) { throw "$LASTEXITCODE errors" }
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-writer poppler-utils fonts-noto-cjk > /dev/null
+          pwsh -c "./Export-OutlookQuickParts.ps1 -Path tests/rich.dotm -Destination out"
+          soffice --headless --convert-to pdf --outdir . "out/Quick Parts from rich.docx" && pdftoppm -r 80 -png "Quick Parts from rich.pdf" page && ls -la page*
+      - uses: actions/upload-artifact@v4
+        with: { name: look, path: "page*.png" }
