@@ -1,4 +1,4 @@
-# Get Quick Parts out of classic Outlook
+# Get Quick Parts and AutoCorrect entries out of classic Outlook and Word
 
 `Export-OutlookQuickParts.ps1` saves every Quick Part and AutoText of classic Outlook as one Word document, for you or for every user of a PC. Formatting, logos, links and tables stay in.
 
@@ -30,6 +30,20 @@ It works in Windows PowerShell 5.1 and in PowerShell 7. It needs neither Outlook
 
 No PowerShell? [This page does the same in your browser](https://slashtype.co/export-outlook-quick-parts), without uploading the file.
 
+## AutoCorrect entries too
+
+New Outlook has no list of your own replacements either, so an abbreviation that classic Outlook and Word turn into a text does nothing there. [Export-AutoCorrectList.ps1](https://raw.githubusercontent.com/founden-bot/outlook-quick-parts/main/Export-AutoCorrectList.ps1) lists them from the files Office keeps (`MSO1033.acl` for English, one per language):
+
+```powershell
+# Your own abbreviations, for Excel or any text expander that reads a CSV
+.\Export-AutoCorrectList.ps1 | Export-Csv autocorrect.csv -NoTypeInformation -Encoding UTF8
+
+# Who on this PC has some, and how many (as an administrator)
+.\Export-AutoCorrectList.ps1 -AllUsers | Group-Object User -NoElement
+```
+
+It gives one object per entry: `User`, `Language`, `Shortcut`, `Text`. Office fills the same list with hundreds of spelling corrections and does not mark which entries are yours, so the script leaves out what looks like a correction (`teh`, `the`). If it misses one of yours, `-Everything` lists all of them. An entry kept with formatting is not in these files but in Word's `Normal.dotm`.
+
 ## Then, in new Outlook
 
 There is no way to load a file, so each part is saved once by hand: open the Word document, copy a part into a new email, select it there, and choose **Insert**, **Quick Parts**, **Save selection to Quick Parts**. New Outlook keeps it in the mailbox, so it is there on every computer.
@@ -38,6 +52,6 @@ What to plan for a whole company: [Moving a company's Quick Parts to new Outlook
 
 ## How it is tested
 
-[Every change](.github/workflows/test.yml) runs on Windows PowerShell 5.1 and PowerShell 7, with the template held open as Outlook does, and the document goes through Microsoft's Open XML SDK checker and LibreOffice. We have not had it in front of every version of Word: if yours complains about a document, please open an issue (without the document, it holds your texts).
+[Every change](.github/workflows/test.yml) runs on Windows PowerShell 5.1 and PowerShell 7, with the template held open as Outlook does, and the document goes through Microsoft's Open XML SDK checker and LibreOffice. The AutoCorrect script is held against a list of invented entries, and its reading of the file against four lists written by a real Office. We have not had it in front of every version of Word: if yours complains about a document, please open an issue (without the document, it holds your texts).
 
 Made by the people behind [Slashtype](https://slashtype.co/outlook), which types saved texts in both Outlooks, Word, browsers and every other app. MIT licence. Outlook and Word are trademarks of Microsoft, which has no part in this.

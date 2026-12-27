@@ -60,6 +60,36 @@ jobs:
           '@
           dotnet run --project check -- (Get-ChildItem out -Recurse -Filter *.docx | ForEach-Object FullName)
           if ($LASTEXITCODE) { throw "$LASTEXITCODE errors" }
+  autocorrect:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows PowerShell 5.1, as Office leaves the files
+        shell: powershell
+        run: |
+          $mine = "$env:APPDATA\Microsoft\Office"; New-Item -ItemType Directory $mine -Force | Out-Null
+          Copy-Item tests\MSO1033.acl "$mine\MSO1033.acl"
+          $held = [IO.File]::Open("$mine\MSO1033.acl", 'Open', 'ReadWrite', 'ReadWrite')
+          .\Export-AutoCorrectList.ps1 | Export-Csv five.csv -NoTypeInformation -Encoding UTF8
+          $held.Dispose()
+          .\Export-AutoCorrectList.ps1 -AllUsers | Group-Object User -NoElement | Format-Table
+          if (@(.\Export-AutoCorrectList.ps1 -AllUsers).Count -ne 18) { throw 'AllUsers' }
+          $all = @(.\Export-AutoCorrectList.ps1 -Everything); if ($all.Count -ne 41) { throw "everything: $($all.Count)" }
+          Set-Content broken.acl 'not a list, but long enough to look like one'
+          if (@(.\Export-AutoCorrectList.ps1 -Path broken.acl 3> warned.txt).Count -or -not (Get-Content warned.txt)) { throw 'a broken file must be named' }
+      - name: PowerShell 7
+        shell: pwsh
+        run: Get-Item tests\MSO1033.acl | .\Export-AutoCorrectList.ps1 | Export-Csv seven.csv -Encoding utf8
+      - name: The same entries the website finds
+        shell: pwsh
+        run: |
+          $want = Get-Content tests\autocorrect.json -Raw -Encoding utf8 | ConvertFrom-Json
+          foreach ($file in 'five.csv', 'seven.csv') {
+            $got = @(Import-Csv $file -Encoding utf8); "$file : $($got.Count) entries, language $($got[0].Language)"
+            if ($got.Count -ne $want.Count -or $got[0].Language -ne 'en-US') { $got | Format-Table; throw $file }
+            for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i].Shortcut -cne $want[$i].Shortcut -or $got[$i].Text -cne $want[$i].Text) { throw "$file : $($got[$i].Shortcut)" } }
+          }
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 10

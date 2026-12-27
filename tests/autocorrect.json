@@ -1,0 +1,74 @@
+[
+ {
+  "Shortcut": "addr",
+  "Text": "Harbour House, 12 Quay Street, Bristol"
+ },
+ {
+  "Shortcut": "asap",
+  "Text": "as soon as possible"
+ },
+ {
+  "Shortcut": "bd",
+  "Text": "Banco de Dados"
+ },
+ {
+  "Shortcut": "btw",
+  "Text": "by the way"
+ },
+ {
+  "Shortcut": "cdt",
+  "Text": "Cordialement"
+ },
+ {
+  "Shortcut": "cust",
+  "Text": "customer"
+ },
+ {
+  "Shortcut": "hj",
+  "Text": "hoje"
+ },
+ {
+  "Shortcut": "mfg",
+  "Text": "Mit freundlichen Grüßen"
+ },
+ {
+  "Shortcut": "ny",
+  "Text": "New York"
+ },
+ {
+  "Shortcut": "omw",
+  "Text": "On my way!"
+ },
+ {
+  "Shortcut": "pls",
+  "Text": "please"
+ },
+ {
+  "Shortcut": "pmt",
+  "Text": "Your payment arrived today, thank you. The receipt is attached, and the next one is due in January."
+ },
+ {
+  "Shortcut": "rgds",
+  "Text": "Kind regards"
+ },
+ {
+  "Shortcut": "thx",
+  "Text": "thanks"
+ },
+ {
+  "Shortcut": "tks",
+  "Text": "thanks"
+ },
+ {
+  "Shortcut": "yr",
+  "Text": "year"
+ },
+ {
+  "Shortcut": "お世話",
+  "Text": "お世話になっております。"
+ },
+ {
+  "Shortcut": "ок",
+  "Text": "Всё в порядке"
+ }
+]
