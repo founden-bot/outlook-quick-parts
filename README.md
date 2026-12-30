@@ -55,3 +55,13 @@ What to plan for a whole company: [Moving a company's Quick Parts to new Outlook
 [Every change](.github/workflows/test.yml) runs on Windows PowerShell 5.1 and PowerShell 7, with the template held open as Outlook does, and the document goes through Microsoft's Open XML SDK checker and LibreOffice. The AutoCorrect script is held against a list of invented entries, written in the format we found in four lists of a real Office. We have not run it on a list of yours: tell us if it stops early. We have not had it in front of every version of Word: if yours complains about a document, please open an issue (without the document, it holds your texts).
 
 Made by the people behind [Slashtype](https://slashtype.co/outlook), which types saved texts in both Outlooks, Word, browsers and every other app. MIT licence. Outlook and Word are trademarks of Microsoft, which has no part in this.
+
+---
+
+## Use your exported Outlook Quick Parts across New Outlook, Windows, Mac & browsers
+
+Once you export your `.dotm` Quick Parts to CSV/JSON with this script, you can import the whole library directly into **Slashtype** (native Windows & Mac text expander + Chrome/Edge/Firefox & Outlook add-in):
+
+- **Solo Power Users — New Year Lifetime Deal ($19 once through Jan 31, 2027 with code `NEWYEAR27`, regularly $39):** Unlimited snippets across up to **5 Windows or Mac computers** (plus a free tier with 20 snippets on 1 computer): https://slashtype.co/deal/newyear?utm_source=github-outlook-quick-parts&utm_medium=readme&utm_campaign=direct-workflow-pull-jan27
+- **IT & Support Teams — Team Starter ($99/yr flat through March 31, 2027):** Up to **10 Windows or Mac computers & 10 people**, zero per-seat fees (shared team Quick Parts library + private snippets per employee): https://slashtype.co/switch?seats=10&os=mixed&from=textexpander-business&role=support&utm_source=github-outlook-quick-parts&utm_medium=readme&utm_campaign=direct-workflow-pull-jan27
+- **Offline Clipboard History for Mac ($4.99 once):** Sandboxed macOS clipboard history with zero network permission (keeps client emails, passwords & tokens off cloud clipboards): https://slashtype.co/clipboard-manager-for-mac?utm_source=github-outlook-quick-parts&utm_medium=readme&utm_campaign=direct-workflow-pull-jan27
